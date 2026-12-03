@@ -966,16 +966,27 @@ public open class ApiManager(
      * "retain the last known good config" and never surface the failure
      * to consumer code.
      *
-     * Runs on [Dispatchers.IO]; this method suspends but does not
-     * throw — every caught exception is logged and `null` returned.
+     * Runs on the injected `ioDispatcher` (default [Dispatchers.IO]); this
+     * method suspends but does not throw — every caught exception is logged
+     * and `null` returned.
+     *
+     * Makes up to 3 attempts, waiting 100 ms then 300 ms on that dispatcher.
+     * Only an exception, statusCode 0 or a 5xx status is retried; a 4xx or a
+     * malformed body ends the fetch at once.
      *
      * @return the parsed [ConfigResponseData] on a 2xx response with a
      *   valid body, or `null` if any precondition fails or the fetch
      *   errored out. Never throws.
      */
-    public suspend fun fetchConfig(): ConfigResponseData? = withContext(Dispatchers.IO) {
+    public suspend fun fetchConfig(): ConfigResponseData? = withContext(ioDispatcher) {
         val url = buildConfigUrl() ?: return@withContext null
-        performConfigFetch(url)
+        var outcome = attemptConfigFetch(url)
+        for (waitMs in CONFIG_RETRY_DELAYS_MS) {
+            if (!outcome.retryable) break
+            delay(waitMs)
+            outcome = attemptConfigFetch(url)
+        }
+        outcome.config
     }
 
     /**
@@ -1102,8 +1113,15 @@ public open class ApiManager(
      *   valid body, or `null` if any precondition fails or the fetch
      *   errored out. Never throws.
      */
+    private suspend fun performConfigFetch(url: String): ConfigResponseData? = attemptConfigFetch(url).config
+
+    /**
+     * One GET + status-check + parse attempt. Same logging as before the
+     * retry existed. [ConfigFetchOutcome.retryable] is true only for an
+     * exception, statusCode 0 or a 5xx status; a 4xx or a parse failure is final.
+     */
     @Suppress("ReturnCount", "TooGenericExceptionCaught")
-    private suspend fun performConfigFetch(url: String): ConfigResponseData? {
+    private suspend fun attemptConfigFetch(url: String): ConfigFetchOutcome {
         val headers = buildHeaders()
 
         val response = try {
@@ -1115,7 +1133,7 @@ public open class ApiManager(
                 throwable = t,
                 tag = TAG,
             )
-            return null
+            return ConfigFetchOutcome(config = null, retryable = true)
         }
 
         if (response.statusCode == 0) {
@@ -1124,7 +1142,7 @@ public open class ApiManager(
                     redactDebugToken(url),
                 tag = TAG,
             )
-            return null
+            return ConfigFetchOutcome(config = null, retryable = true)
         }
 
         if (response.statusCode !in HTTP_2XX_RANGE) {
@@ -1133,20 +1151,26 @@ public open class ApiManager(
                 message = "ApiManager.fetchConfig(): ${response.statusCode} $bodySnippet",
                 tag = TAG,
             )
-            return null
+            return ConfigFetchOutcome(config = null, retryable = response.statusCode in HTTP_5XX_RANGE)
         }
 
         return try {
-            json.decodeFromString(ConfigResponseData.serializer(), response.body)
+            ConfigFetchOutcome(
+                config = json.decodeFromString(ConfigResponseData.serializer(), response.body),
+                retryable = false,
+            )
         } catch (t: Throwable) {
             logger.error(
                 message = "ApiManager.fetchConfig(): failed to parse config response: ${t.message}",
                 throwable = t,
                 tag = TAG,
             )
-            null
+            ConfigFetchOutcome(config = null, retryable = false)
         }
     }
+
+    /** Result of one [attemptConfigFetch]: the config, or null plus whether a retry may help. */
+    private class ConfigFetchOutcome(val config: ConfigResponseData?, val retryable: Boolean)
 
     /**
      * Builds the request URL per AC-1. Returns `null` (after logging a
@@ -1367,7 +1391,14 @@ public open class ApiManager(
          * as a fetch failure per AC-3 (uniform 400/401/403/404/500+ handling).
          */
         private val HTTP_2XX_RANGE: IntRange = 200..299
+        private val HTTP_5XX_RANGE: IntRange = 500..599
         private const val MAX_BODY_LOG_CHARS: Int = 200
+
+        /**
+         * Waits before the 2nd and 3rd attempt of the param-less [fetchConfig]:
+         * 100 ms then 300 ms. Three attempts in all, no wait after the last.
+         */
+        private val CONFIG_RETRY_DELAYS_MS: LongArray = longArrayOf(100L, 300L)
         private val LOOPBACK_HOSTS: Set<String> = setOf("localhost", "127.0.0.1", "[::1]")
 
         /** Marker substituted for a redacted `debug_token` value — qs-02 AC3. */
