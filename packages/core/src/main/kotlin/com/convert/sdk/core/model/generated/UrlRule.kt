@@ -16,18 +16,28 @@
 
 package com.convert.sdk.core.model.generated
 
+import com.convert.sdk.core.model.generated.TextMatchingOptions
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
 
 /**
- * 
+ * One URL rule. It matches the base URL of a page, which has no query string, by a match type and a value.
  *
+ * @param matchType 
+ * @param `value` The text to match. The 512-character bound is a provisional value until Phase 0a.
  */
 @Serializable
 
-class NumericOutlierPercentileAllOfMax (
+data class UrlRule (
+
+    @Contextual @SerialName(value = "match_type")
+    val matchType: TextMatchingOptions,
+
+    /* The text to match. The 512-character bound is a provisional value until Phase 0a. */
+    @SerialName(value = "value")
+    val `value`: kotlin.String
 
 ) {
 
