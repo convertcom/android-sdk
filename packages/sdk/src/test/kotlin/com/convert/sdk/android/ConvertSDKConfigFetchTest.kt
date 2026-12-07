@@ -216,7 +216,8 @@ internal class ConvertSDKConfigFetchTest {
 
     @Test
     fun `fetch response non-2xx does not write cache`() {
-        server.enqueue(MockResponse().setResponseCode(500).setBody("internal error"))
+        // CAP-11: a 5xx is retried, so all 3 attempts must fail.
+        repeat(3) { server.enqueue(MockResponse().setResponseCode(500).setBody("internal error")) }
 
         val sdk = ConvertSDK.builder(appContext)
             .sdkKey("sk-500")

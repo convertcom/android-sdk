@@ -232,11 +232,13 @@ internal class ConvertSDKRefreshTest {
 
     @Test
     fun `refresh failure does NOT exit the loop (AC-6)`() = runBlocking {
-        // Alternate 500 failure / 200 success to prove the loop continues
-        // through a failure instead of exiting.
+        // Alternate a failed refresh / a successful refresh to prove the loop
+        // continues through a failure instead of exiting. CAP-11: a 500 is
+        // retried, so a failed refresh is 3 failing calls (plus 400 ms of
+        // waits) and a successful refresh is 1 call.
         val counter = AtomicInteger(0)
         val h = buildHarness(preSeedData = true) {
-            if (counter.getAndIncrement() % 2 == 1) {
+            if (counter.getAndIncrement() % 4 == 3) {
                 HttpResponses.ok()
             } else {
                 HttpResponses.serverError()
@@ -252,7 +254,8 @@ internal class ConvertSDKRefreshTest {
             // Wait for several iterations — should see alternating
             // successes and failures; CONFIG_UPDATED only fires on the
             // successes.
-            delay(waitForIterations(6))
+            // Each failed refresh adds the 400 ms of retry waits.
+            delay(waitForIterations(6) + 3 * 400L)
             val totalCalls = h.http.calls.get()
             assertTrue(
                 "loop should have attempted at least 4 fetches through failures; got $totalCalls",
