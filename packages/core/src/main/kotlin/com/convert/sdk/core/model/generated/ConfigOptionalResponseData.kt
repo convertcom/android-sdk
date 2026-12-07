@@ -16,6 +16,7 @@
 
 package com.convert.sdk.core.model.generated
 
+import com.convert.sdk.core.model.generated.RecordingsBlock
 import com.convert.sdk.core.model.generated.VisitorInsightsData
 
 import kotlinx.serialization.Serializable
@@ -28,6 +29,7 @@ import kotlinx.serialization.Contextual
  * @param accountId Account ID
  * @param projectId Project ID
  * @param visitorInsights 
+ * @param recordings 
  */
 @Serializable
 
@@ -42,7 +44,10 @@ data class ConfigOptionalResponseData (
     val projectId: kotlin.String? = null,
 
     @SerialName(value = "visitor_insights")
-    val visitorInsights: VisitorInsightsData? = null
+    val visitorInsights: VisitorInsightsData? = null,
+
+    @SerialName(value = "recordings")
+    val recordings: RecordingsBlock? = null
 
 ) {
 
