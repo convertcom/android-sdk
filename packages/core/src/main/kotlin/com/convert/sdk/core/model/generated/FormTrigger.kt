@@ -16,18 +16,28 @@
 
 package com.convert.sdk.core.model.generated
 
+import com.convert.sdk.core.model.generated.FormTriggerType
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
 
 /**
- * 
+ * Display trigger of an attachment.
  *
+ * @param type 
+ * @param delaySeconds Seconds to wait before showing the form. Set only when `type` is `delay`, otherwise null or omitted.
  */
 @Serializable
 
-class NumericOutlierPercentileAllOfMax (
+data class FormTrigger (
+
+    @Contextual @SerialName(value = "type")
+    val type: FormTriggerType,
+
+    /* Seconds to wait before showing the form. Set only when `type` is `delay`, otherwise null or omitted. */
+    @SerialName(value = "delay_seconds")
+    val delaySeconds: kotlin.Int? = null
 
 ) {
 
