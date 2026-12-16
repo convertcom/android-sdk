@@ -22,12 +22,12 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
 
 /**
- * 
+ * Custom property value. The key follows the pattern stated on `properties`
  *
  */
 @Serializable
 
-class NumericOutlierPercentileAllOfMin (
+class ConversionEventPropertiesValue (
 
 ) {
 
