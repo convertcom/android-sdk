@@ -22,12 +22,12 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
 
 /**
- * 
+ * Custom dimension value, a string or a list of strings of at most 32 characters each
  *
  */
 @Serializable
 
-class NumericOutlierPercentileAllOfMax (
+class ConversionEventCustomDimension (
 
 ) {
 
