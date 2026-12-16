@@ -17,6 +17,7 @@
 package com.convert.sdk.core.model.generated
 
 import com.convert.sdk.core.model.generated.ConversionEventGoalDataInner
+import com.convert.sdk.core.model.generated.ConversionEventProperties
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
@@ -27,6 +28,7 @@ import kotlinx.serialization.Contextual
  *
  * @param goalId Id of the conversion goal to be fired
  * @param goalData Data connected to this conversion, for non binomial metrics, eg revenue
+ * @param properties 
  * @param bucketingData Bucketing data (experiences that this visitor is currently part of) for the visitor. In case that **enrichData=true** flag is being sent and  this attribute is not provided, the bucketing stored on the backend datastore for the given visitor is gonna be used. If both **enrichData=true** and  **bucketingData**, the **bucketingData** is gonna be merged with the stored data inside the backend data source, the request provided data having the  biggest overwriting bucketing for the same experience which might exist on the backend 
  */
 @Serializable
@@ -40,6 +42,9 @@ data class ConversionEvent (
     /* Data connected to this conversion, for non binomial metrics, eg revenue */
     @SerialName(value = "goalData")
     val goalData: kotlin.collections.List<ConversionEventGoalDataInner>? = null,
+
+    @Contextual @SerialName(value = "properties")
+    val properties: ConversionEventProperties? = null,
 
     /* Bucketing data (experiences that this visitor is currently part of) for the visitor. In case that **enrichData=true** flag is being sent and  this attribute is not provided, the bucketing stored on the backend datastore for the given visitor is gonna be used. If both **enrichData=true** and  **bucketingData**, the **bucketingData** is gonna be merged with the stored data inside the backend data source, the request provided data having the  biggest overwriting bucketing for the same experience which might exist on the backend  */
     @SerialName(value = "bucketingData")
