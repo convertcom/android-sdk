@@ -21,27 +21,27 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Account billing status
+ * Where the widget sits on the page.
  *
- * Values: PAID,TRIAL,TRIAL_EXPIRED,CANCELED,PAUSED
+ * Values: BOTTOM_RIGHT,BOTTOM_LEFT,TOP_RIGHT,TOP_LEFT,CENTER
  */
 @Serializable
-enum class PlanStatus(val value: kotlin.String) {
+enum class FormPosition(val value: kotlin.String) {
 
-    @SerialName(value = "paid")
-    PAID("paid"),
+    @SerialName(value = "bottom_right")
+    BOTTOM_RIGHT("bottom_right"),
 
-    @SerialName(value = "trial")
-    TRIAL("trial"),
+    @SerialName(value = "bottom_left")
+    BOTTOM_LEFT("bottom_left"),
 
-    @SerialName(value = "trialExpired")
-    TRIAL_EXPIRED("trialExpired"),
+    @SerialName(value = "top_right")
+    TOP_RIGHT("top_right"),
 
-    @SerialName(value = "canceled")
-    CANCELED("canceled"),
+    @SerialName(value = "top_left")
+    TOP_LEFT("top_left"),
 
-    @SerialName(value = "paused")
-    PAUSED("paused");
+    @SerialName(value = "center")
+    CENTER("center");
 
     /**
      * Override [toString()] to avoid using the enum variable name as the value, and instead use
@@ -56,12 +56,12 @@ enum class PlanStatus(val value: kotlin.String) {
         /**
          * Converts the provided [data] to a [String] on success, null otherwise.
          */
-        fun encode(data: kotlin.Any?): kotlin.String? = if (data is PlanStatus) "$data" else null
+        fun encode(data: kotlin.Any?): kotlin.String? = if (data is FormPosition) "$data" else null
 
         /**
-         * Returns a valid [PlanStatus] for [data], null otherwise.
+         * Returns a valid [FormPosition] for [data], null otherwise.
          */
-        fun decode(data: kotlin.Any?): PlanStatus? = data?.let {
+        fun decode(data: kotlin.Any?): FormPosition? = data?.let {
           val normalizedData = "$it".lowercase()
           values().firstOrNull { value ->
             it == value || normalizedData == "$value".lowercase()
