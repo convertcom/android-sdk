@@ -21,27 +21,15 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Account billing status
+ * 
  *
- * Values: PAID,TRIAL,TRIAL_EXPIRED,CANCELED,PAUSED
+ * Values: BUCKETED_INTO_EXPERIENCE_KEY
  */
 @Serializable
-enum class PlanStatus(val value: kotlin.String) {
+enum class ExperienceKeyBucketedMatchRulesTypes(val value: kotlin.String) {
 
-    @SerialName(value = "paid")
-    PAID("paid"),
-
-    @SerialName(value = "trial")
-    TRIAL("trial"),
-
-    @SerialName(value = "trialExpired")
-    TRIAL_EXPIRED("trialExpired"),
-
-    @SerialName(value = "canceled")
-    CANCELED("canceled"),
-
-    @SerialName(value = "paused")
-    PAUSED("paused");
+    @SerialName(value = "bucketed_into_experience_key")
+    BUCKETED_INTO_EXPERIENCE_KEY("bucketed_into_experience_key");
 
     /**
      * Override [toString()] to avoid using the enum variable name as the value, and instead use
@@ -56,12 +44,12 @@ enum class PlanStatus(val value: kotlin.String) {
         /**
          * Converts the provided [data] to a [String] on success, null otherwise.
          */
-        fun encode(data: kotlin.Any?): kotlin.String? = if (data is PlanStatus) "$data" else null
+        fun encode(data: kotlin.Any?): kotlin.String? = if (data is ExperienceKeyBucketedMatchRulesTypes) "$data" else null
 
         /**
-         * Returns a valid [PlanStatus] for [data], null otherwise.
+         * Returns a valid [ExperienceKeyBucketedMatchRulesTypes] for [data], null otherwise.
          */
-        fun decode(data: kotlin.Any?): PlanStatus? = data?.let {
+        fun decode(data: kotlin.Any?): ExperienceKeyBucketedMatchRulesTypes? = data?.let {
           val normalizedData = "$it".lowercase()
           values().firstOrNull { value ->
             it == value || normalizedData == "$value".lowercase()
