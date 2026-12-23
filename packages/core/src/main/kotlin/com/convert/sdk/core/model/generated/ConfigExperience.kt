@@ -18,9 +18,11 @@ package com.convert.sdk.core.model.generated
 
 import com.convert.sdk.core.model.generated.ConfigExperienceIntegrationsInner
 import com.convert.sdk.core.model.generated.ConfigExperienceSettings
+import com.convert.sdk.core.model.generated.ConfigExperienceVisitorInsights
 import com.convert.sdk.core.model.generated.ExperienceStatuses
 import com.convert.sdk.core.model.generated.ExperienceTypes
 import com.convert.sdk.core.model.generated.ExperienceVariationConfig
+import com.convert.sdk.core.model.generated.MultipageExperiencePage
 import com.convert.sdk.core.model.generated.RuleObject
 
 import kotlinx.serialization.Serializable
@@ -37,7 +39,7 @@ import kotlinx.serialization.Contextual
  * @param siteArea Rules that define where the experience is gonna run. Either this or **locations** is given but should not be both.
  * @param audiences List of audiences IDs to which this experience is presented to
  * @param goals List of goals IDs to which will be tracked for this experience
- * @param multipagePages Only for multipage experience type
+ * @param multipagePages Only for multipage experiences, and for deploy or a/b experiences converted from a multipage variation
  * @param status 
  * @param globalJs Global Experience's JavaScript that will run for this experience before its changes are applied 
  * @param globalCss Global Experience's StyleSheet that will run for this experience before its changes are applied 
@@ -48,6 +50,7 @@ import kotlinx.serialization.Contextual
  * @param environments List of environments that this experience is supposed to run on. The full list of available environments is defined at  project level. If this list is empty, the experience will run on all environments. 
  * @param environment The environment where this experience will run. It has to be one of the environments defined at the project level
  * @param settings 
+ * @param visitorInsights 
  */
 @Serializable
 
@@ -81,9 +84,9 @@ data class ConfigExperience (
     @SerialName(value = "goals")
     val goals: kotlin.collections.List<kotlin.String>? = null,
 
-    /* Only for multipage experience type */
+    /* Only for multipage experiences, and for deploy or a/b experiences converted from a multipage variation */
     @SerialName(value = "multipage_pages")
-    val multipagePages: kotlin.collections.List<kotlinx.serialization.json.JsonElement>? = null,
+    val multipagePages: kotlin.collections.List<MultipageExperiencePage>? = null,
 
     @Serializable(with = ExperienceStatusesNullableSerializer::class) @SerialName(value = "status")
     val status: ExperienceStatuses? = null,
@@ -121,7 +124,10 @@ data class ConfigExperience (
     val environment: kotlin.String? = null,
 
     @SerialName(value = "settings")
-    val settings: ConfigExperienceSettings? = null
+    val settings: ConfigExperienceSettings? = null,
+
+    @SerialName(value = "visitor_insights")
+    val visitorInsights: ConfigExperienceVisitorInsights? = null
 
 ) {
 
